@@ -13,17 +13,17 @@ import PagoServiciosPage from "./pages/PagoServiciosPage";
 import SolicitarCreditoPage from "./pages/SolicitarCreditoPage";
 import TransferenciaPage from "./pages/TransferenciaPage";
 
-// 1. Componente interno que contiene toda tu lógica de navegación
 function AppContent() {
   const navigate = useNavigate();
   const [loginError, setLoginError] = useState("");
   const [user, setUser] = useState(null);
 
-  // Maneja el éxito del login usando los datos que devuelva tu API de Python
   const handleLoginSuccess = (userData) => {
-    setUser(userData); // Guardamos el usuario en el estado de React si se necesita
+    setUser(userData);
     navigate("/success");
-    setTimeout(() => navigate("/dashboard"), 2200);
+    // ★ QUITAMOS el setTimeout de aquí — SuccessMessage.jsx
+    // ya tiene su propio useEffect que navega a /dashboard
+    // Tener los dos a la vez causaba el error removeChild
   };
 
   const handleLoginError = (msg) => {
@@ -31,21 +31,20 @@ function AppContent() {
     navigate("/error");
   };
 
-  // Cierre de sesión eliminando el token JWT guardado en el navegador
   const handleLogout = () => {
-    localStorage.removeItem("token"); // Borra el token JWT de Python
-    localStorage.removeItem("user");  // Borra los datos del usuario local si existían
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
     navigate("/");
   };
 
   return (
     <Routes>
-      <Route 
-        path="/" 
-        element={<Home onGoToBanca={() => navigate("/banca-internet")} />} 
+      <Route
+        path="/"
+        element={<Home onGoToBanca={() => navigate("/banca-internet")} />}
       />
-      
+
       <Route path="/cuentas" element={<Cuentas onLogout={handleLogout} />} />
       <Route path="/prestamos" element={<Prestamos onLogout={handleLogout} />} />
       <Route path="/operaciones" element={<Operaciones onLogout={handleLogout} />} />
@@ -55,41 +54,40 @@ function AppContent() {
       <Route path="/solicitar-credito" element={<SolicitarCreditoPage onLogout={handleLogout} />} />
       <Route path="/transferencia" element={<TransferenciaPage onLogout={handleLogout} />} />
 
-      <Route 
-        path="/banca-internet" 
+      <Route
+        path="/banca-internet"
         element={
           <BancaInternet
             onLoginSuccess={handleLoginSuccess}
             onLoginError={handleLoginError}
             onGoHome={() => navigate("/")}
           />
-        } 
+        }
       />
-      
-      <Route 
-        path="/error" 
+
+      <Route
+        path="/error"
         element={
           <ErrorMessage
             message={loginError}
             onRetry={() => navigate("/banca-internet")}
           />
-        } 
+        }
       />
-      
-      <Route 
-        path="/success" 
-        element={<SuccessMessage />} 
+
+      <Route
+        path="/success"
+        element={<SuccessMessage />}
       />
-      
-      <Route 
-        path="/dashboard" 
-        element={<Dashboard user={user} onLogout={handleLogout} />} 
+
+      <Route
+        path="/dashboard"
+        element={<Dashboard user={user} onLogout={handleLogout} />}
       />
     </Routes>
   );
 }
 
-// 2. Componente principal exportado que envuelve todo en el Router
 export default function App() {
   return (
     <BrowserRouter>

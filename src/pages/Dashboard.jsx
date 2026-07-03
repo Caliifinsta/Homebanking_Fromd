@@ -25,7 +25,6 @@ const ACCIONES = [
   { icon: "💰", label: "Depósito" },
 ];
 
-// ★ Logo reutilizable — igual que en Home.jsx
 function Logo({ light = true }) {
   const [imgError, setImgError] = useState(false);
 
@@ -66,10 +65,20 @@ function Logo({ light = true }) {
   );
 }
 
-export default function Dashboard({ onLogout }) {
+export default function Dashboard({ user, onLogout }) {
   const [activeCuenta, setActiveCuenta] = useState(0);
-  const [activeNav, setActiveNav] = useState("inicio");
   const navigate = useNavigate();
+
+  // Datos reales del cliente logueado (vienen de la respuesta del login)
+  const cliente = user?.cliente || {};
+  const nombreCompleto = cliente.nombre || "Cliente";
+  const primerNombre = nombreCompleto.split(" ")[0];
+  const iniciales = nombreCompleto
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
     <div style={{ minHeight: "100vh", background: "#f0f4f0", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
@@ -82,10 +91,8 @@ export default function Dashboard({ onLogout }) {
         boxShadow: "0 2px 16px rgba(0,0,0,0.15)",
       }}>
 
-      {/* Logo oficial */}
       <Logo light />
 
-      {/* Nav con Enrutamiento Real */}
       <div style={{ display: "flex", gap: 4 }}>
         {[
           { id: "inicio", label: "🏠 Inicio", path: "/dashboard" },
@@ -95,11 +102,11 @@ export default function Dashboard({ onLogout }) {
         ].map((n) => (
           <button 
             key={n.id} 
-            onClick={() => navigate(n.path)} // ← Cambiado para usar React Router
+            onClick={() => navigate(n.path)}
             style={{
               padding: "8px 16px", borderRadius: 8, border: "none",
               fontWeight: 600, fontSize: 13, cursor: "pointer", transition: "all 0.2s",
-              background: n.id === "inicio" ? "rgba(255,255,255,0.2)" : "transparent", // Resalta "Inicio" por defecto
+              background: n.id === "inicio" ? "rgba(255,255,255,0.2)" : "transparent",
               color: "#fff",
             }}
           >
@@ -114,10 +121,10 @@ export default function Dashboard({ onLogout }) {
           background: "rgba(255,255,255,0.2)",
           display: "flex", alignItems: "center", justifyContent: "center",
           color: "#fff", fontWeight: 700, fontSize: 14,
-        }}>D</div>
+        }}>{iniciales || "C"}</div>
         <div>
-          <div style={{ color: "#fff", fontWeight: 600, fontSize: 13 }}>Demo User</div>
-          <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 11 }}>Banca Personal</div>
+          <div style={{ color: "#fff", fontWeight: 600, fontSize: 13 }}>{nombreCompleto}</div>
+          <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 11 }}>{cliente.codcliente || ""}</div>
         </div>
         <button onClick={onLogout} style={{
           background: "rgba(255,255,255,0.15)", color: "#fff",
@@ -136,19 +143,16 @@ export default function Dashboard({ onLogout }) {
       {/* CONTENT */}
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "2rem" }}>
 
-        {/* Greeting */}
         <div style={{ marginBottom: "1.5rem" }}>
           <h1 style={{ fontWeight: 800, fontSize: 24, color: "#1a1a2e", marginBottom: 4 }}>
-            ¡Hola, Demo! 👋
+            ¡Hola, {primerNombre}! 👋
           </h1>
-          <p style={{ color: "#666", fontSize: 15 }}>Aquí tienes un resumen de tus finanzas al 17 de mayo 2026.</p>
+          <p style={{ color: "#666", fontSize: 15 }}>Aquí tienes un resumen de tus finanzas.</p>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: "1.5rem" }}>
 
-          {/* LEFT COLUMN */}
           <div>
-            {/* Cuentas */}
             <div style={{ marginBottom: "1.5rem" }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#555", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.8 }}>Mis cuentas</div>
               <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
@@ -163,7 +167,6 @@ export default function Dashboard({ onLogout }) {
                 ))}
               </div>
 
-              {/* Tarjeta activa */}
               <div style={{
                 background: `linear-gradient(135deg, ${CUENTAS[activeCuenta].color[0]}, ${CUENTAS[activeCuenta].color[1]})`,
                 borderRadius: 20, padding: "1.8rem", color: "#fff",
@@ -184,7 +187,6 @@ export default function Dashboard({ onLogout }) {
               </div>
             </div>
 
-            {/* Acciones rápidas */}
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#555", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.8 }}>Acciones rápidas</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
@@ -206,9 +208,7 @@ export default function Dashboard({ onLogout }) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN */}
           <div>
-            {/* Resumen financiero */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: "1.5rem" }}>
               {[
                 { label: "Ingresos del mes", value: "S/ 3,700.00", icon: "📈", color: "#2c7a2e", bg: "#f0faf0" },
@@ -229,7 +229,6 @@ export default function Dashboard({ onLogout }) {
               ))}
             </div>
 
-            {/* Movimientos */}
             <div style={{ background: "#fff", borderRadius: 18, padding: "1.5rem", border: "1px solid #eee", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem" }}>
                 <h3 style={{ fontWeight: 700, fontSize: 16, color: "#1a1a2e" }}>Últimos movimientos</h3>
